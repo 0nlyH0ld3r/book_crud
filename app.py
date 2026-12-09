@@ -22,13 +22,7 @@ def main_page():
 @app.route("/authors/register", methods=['POST', 'GET'])
 def register_author():
     if request.method == 'POST':
-        birth: str | None = request.form.get("birth")
-        name: str | None = request.form.get("name")
-
-        if not name or not birth:
-            return "<h1>Error</h1>", 400
-
-        result = lib.insert_author(db, Author(name=name, birth=birth))
+        result = lib.insert_author(db, request.form)
 
         if result == 400:
             return "<h1>Não funcionou<h1>", 400
@@ -41,14 +35,7 @@ def register_author():
 @app.route("/books/register", methods=['POST', 'GET'])
 def register_book():
     if request.method == 'POST':
-        release: str | None = request.form.get("release")
-        author: str | None = request.form.get("author")
-        name: str | None = request.form.get("name")
-
-        if not name or not release or not author:
-            return "<h1>Error</h1>", 400
-
-        result = lib.insert_book(db, Book(name=name, author=author, release=release))
+        result = lib.insert_book(db, request.form)
 
         if result == 400:
             return "<h1>Não funcionou<h1>", 400

@@ -1,0 +1,41 @@
+<style>
+.register_box {
+	border: 2px solid black;
+	margin: 8px;
+	padding: 8px
+}
+
+.header {
+	border: None;
+	color: rgba(50, 50, 50, 1);
+}
+</style>
+
+<html lang="pt-BR">
+	<head>
+		<title>Registering author</title>
+	</head>
+	<body>
+		<div class="header">
+			<h1>Registering author</h1>
+			<hr>
+		</div>
+
+		<div class="register_box">
+			<form action="{{ url_for('register_author') }}" method='POST'>
+				<p>
+					<label for="input_name">Author's name</label><br>
+					<input class="input_field" type="text" name="name" required="required"
+							placeholder="Type your name" id="input_name" >
+					<br>
+
+					<label for="input_birth">Author's birth</label><br>
+					<input class="input_field" type="date" name="birth"
+							id="input_birth">
+				</p>
+
+				<button type="submit">Submit</button>
+			</form>
+		</div>
+	</body>
+</html>

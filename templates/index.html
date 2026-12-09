@@ -1,0 +1,71 @@
+<style>
+.options {
+	border: 2px solid green;
+	margin: 8px;
+	padding: 12px
+}
+
+.header {
+	border: None;
+	color: rgba(50, 50, 50, 1);
+}
+</style>
+
+<html lang="pt-BR">
+	<head>
+		<title>Main page</title>
+	</head>
+	<body>
+		<div class="header">
+			<h1>Hi! This is my book based CRUD!</h1>
+			<hr>
+		</div>
+		
+		
+
+		<div class="options">
+			<h2>Author related</h2>
+
+			<p>Here you find author related content. Registering a new author (so it
+			appears in the "Choose an author" combobox when registering a book), listing
+			all existing authors and, inside the author list, being able to see, delete
+			and upate each author separetaly</p>
+
+			<p>
+				<button type="button">
+					<a href="{{ url_for('register_author') }}">
+						Register an author
+					</a>
+				</button>
+
+				<button type="button">
+					<a href="{{ url_for('author_list') }}">
+						Register an author
+					</a>
+				</button>
+			</p>
+		</div>
+
+		<div class="options">
+			<h2>Book related</h2>
+
+			<p>You should register at least one author before trying to register a new one.
+			Every book must have an author. You could still skip this part and use the
+			"<b>unknow</b>" author instead.</p>
+
+			<p>
+				<button type="button">
+					<a href="{{ url_for('register_book') }}">
+						Register a book
+					</a>
+				</button>
+
+				<button type="button">
+					<a href="{{ url_for('book_list') }}">
+						List all books
+					</a>
+				</button>
+			</p>
+		</div>
+	</body>
+</html>

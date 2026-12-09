@@ -1,0 +1,56 @@
+<style>
+.author_list {
+	border: 2px solid black;
+	margin: 8px;
+	padding: 8px
+}
+
+.author {
+	border: 2px solid rgba(10, 10, 80);
+	margin: 8px;
+	padding: 8px
+}
+.input_field {
+	margin-left: auto;
+	margin-bottom: 3px;
+}
+
+.header {
+	border: None;
+	color: rgba(50, 50, 50, 1);
+}
+</style>
+
+<html lang="pt-BR">
+	<head>
+		<title>Authors list</title>
+	</head>
+
+	<body>
+		<div class="header">
+			<h1 >The book list</h1>
+			<hr>
+		</div>
+
+		<p>Here you can see the author list!<br>
+		If you wish to see each individual item, click at their names.</p>
+
+		<div class="author_list">
+			{% if author_list %}
+			{% for author in author_list %}
+			<div class="author">
+				<h2> <a href="{{ url_for('individual_author', name=author_name)}}">{{author.name}}</a></h2>
+				<dl>
+					<dt>Birth date:</dt>
+					<dd>{{author.birth}}</dd>
+				</dl>
+			</div>
+			{% endfor %}
+
+			{% else %}
+			<h2>There're no authors. Try <a href="{{ url_for('register_author') }}">
+					registering</a> one!</h2>
+			{% endif %}
+		</div>
+	</body>
+</html>

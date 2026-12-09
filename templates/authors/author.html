@@ -1,0 +1,43 @@
+<html lang="pt-BR">
+	<head>
+		<title>{{ author.name }}</title>
+	</head>
+
+	<body>
+		<h1>{{ author.name }}</h1>
+		<h2>Autho'rs birth date</h2>
+		<h3>{{ author.birth }}</h3>
+		<hr><br>
+
+		<p>
+			<button type="button">
+				<a href="{{ url_for('main_page') }}">
+					Home
+				</a>
+			</button>
+			<br>
+			<button type="button">
+				<a href="{{ url_for('book_list') }}">
+					Book's list
+				</a>
+			</button>
+			<button type="button">
+				<a href="{{ url_for('author_list') }}">
+					Author's list
+				</a>
+			</button>
+			<br>
+
+			<button type="button">
+				<a href="{{ url_for('register_book') }}">
+					Register a book
+				</a>
+			</button>
+			<button type="button">
+				<a href="{{ url_for('register_author') }}">
+					Register an author
+				</a>
+			</button>
+		</p>
+	</body>
+</html>

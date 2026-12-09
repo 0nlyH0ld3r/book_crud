@@ -1,0 +1,57 @@
+<style>
+.book_list {
+	border: 2px solid black;
+	margin: 8px;
+	padding: 8px
+}
+
+.book {
+	border: 2px solid rgba(10, 10, 80);
+	margin: 8px;
+	padding: 8px
+}
+
+.header {
+	border: None;
+	color: rgba(50, 50, 50, 1);
+}
+</style>
+
+<html lang="pt-BR">
+	<head>
+		<title>Books list</title>
+	</head>
+
+	<body>
+		<div class="header">
+			<h1 >The book list</h1>
+			<hr>
+		</div>
+		<p>Here you can see the book list!<br>
+		You may want to click on each book's name to see their individual pages, or even
+		click on their author's names to see the individual page for each author. </p>
+
+		<div class="book_list">
+			{% if book_list %}
+			{% for book in book_list %}
+			<div class="book">
+				<h2>
+					<a href="{{ url_for('individual_book', book_id=book.id) }}">
+						{{book.name}}
+					</a>
+				</h2>
+
+				<dl>
+					<dt>Release date:</dt>
+					<dd>{{book.release}}</dd>
+					<dt>Book's author</dt>
+					<dd><a href=" {{ url_for('individual_author', name=book.author) }}">{{book.author}}</a></dd>
+				</dl>
+			</div>
+			{% endfor %}
+			{% else %}
+			<h2>There're no books. Try <a href="{{ url_for('register_book') }}"> registering</a> one!</h2>
+			{% endif %}
+		</div>
+	</body>
+</html>

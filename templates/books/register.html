@@ -1,0 +1,67 @@
+<style>
+.register_box {
+	border: 2px solid black;
+	margin: 8px;
+	padding: 8px
+}
+
+.input_field {
+	margin-left: auto;
+	margin-bottom: 3px;
+}
+
+.header {
+	border: None;
+	color: rgba(50, 50, 50, 1);
+}
+</style>
+
+<html lang="pt-BR">
+	<head>
+		<title>Registering book</title>
+	</head>
+	<body>
+		<div class="header">
+			<h1>Registering book</h1>
+			<hr>
+		</div>
+
+		<div class="register_box">
+			<form action="{{ url_for('register_book') }}" method='POST'>
+				<p>
+					<label for="input_name">Book's name</label><br>
+					<input class="input_field" type="text" name="name" required="required"
+							placeholder="Type your name" id="input_name" >
+					<br>
+
+					<label for="input_release">Books's release</label><br>
+					<input class="input_field" type="date" name="release" 
+							id="input_release">
+					<br>
+
+					<label for="input_author">Book's author</label><br>
+					<select class="input_field" name="author" required="required"
+							id="input_author">
+
+						{% if author_list %}
+						{% for author in author_list %}
+						<option value="{{ author.id }}">
+						{{ author.name }}
+						</option>
+						{% endfor %}
+
+						{% else %}
+						<option value="unknow">
+						Unknow
+						</option>
+						{% endif %}
+					</select>
+					<br>
+				</p>
+
+
+				<button type="submit">Submit</button>
+			</form>
+		</div>
+	</body>
+</html>

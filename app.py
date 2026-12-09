@@ -60,7 +60,7 @@ def register_book():
 
 @app.route("/authors/<string:author_name>")
 def individual_author(author_name):
-    author = lib.fetch_author(db, name=author_name)
+    author = lib.fetch_author(db, {"name": author_name})
 
     if not author:
         return "<h1>Error</h1>", 404
@@ -70,7 +70,7 @@ def individual_author(author_name):
 
 @app.route("/books/<int:book_id>")
 def individual_book(book_id):
-    book = lib.fetch_book(db, book_id)
+    book = lib.fetch_book(db, {"id": book_id})
 
     if not book:
         return "<h1>Error</h1>", 404
@@ -84,7 +84,7 @@ def individual_book(book_id):
 
 @app.route("/authors")
 def author_list():
-    author_list = lib.get_authors(db)
+    author_list = lib.get_authors(db, request.args)
 
     #TODO: make it to the client can use ordenation filters
 
@@ -96,7 +96,7 @@ def author_list():
 
 @app.route("/books")
 def book_list():
-    book_list = lib.get_books(db)
+    book_list = lib.get_books(db, request.args)
 
     #TODO: make it to the client can use ordenation filters
 

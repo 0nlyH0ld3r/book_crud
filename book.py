@@ -36,44 +36,46 @@ def start_database(db: DataBase):
         con.commit()
 
 
-def insert_book(db: DataBase, book: Book):
+# TODO: Make the insert_* funcions receive the item data as a dictionary instead of
+# Book | Author
+def insert_book(db: DataBase, book: dict):
     with db as (con, cur):
         try:
             author = cur.execute(""" SELECT id FROM authors WHERE name=? """,
-                                 (book.author,))
+                                 (book["author"],))
 
             cur.execute(""" INSERT INTO books (author_id, release, name)
-                        VALUES (?, ?, ?) """, (author, book.release, book.name))
+                        VALUES (?, ?, ?) """, (author, book["release"], book["name"]))
 
             con.commit()
 
         except sqlite3.DatabaseError as exc:
             print(f"An Database exception has occurred: {exc}")
+        except Exception as e:
+            print(f"An error has occurred: {e}")
 
             con.rollback()
 
             return 404
 
 
-
-def insert_author(db: DataBase, author: Author):
+def insert_author(db: DataBase, author: dict):
     with db as (con, cur):
         try:
             cur.execute(""" INSERT INTO authors (birth, name)
-                        VALUES (?, ?) """, (author.birth, author.name))
+                        VALUES (?, ?) """, (author["birth"], author["name"]))
 
             con.commit()
 
         except sqlite3.DatabaseError as exc:
             print(f"An Database exception has occurred: {exc}")
+        except Exception as e:
+            print(f"An error has occurred: {e}")
 
             con.rollback()
 
             return 404
 
-# TODO: Make a function to parsing the query string filter to make it more usable though-
-# out the code. The ideia is to make it usable for the get_* and fetch_* functions.
-# 2026/12/07
 
 # TODO: Also make the ordenation function (It parses the required ordenation method
 # and adds it to the query string). This one is meant for the get_* functions, so
@@ -82,106 +84,118 @@ def insert_author(db: DataBase, author: Author):
 # database, so at the end of the day the server is doing the heavy work. But still,
 # it's way more optimized than anything i'd do).
 # 2026/12/07
-
 def select_parameters(query: str, param: dict, db: DataBase | None = None):
         args = []
 
-        author = param.get("author")
+        if param.get("id") is not None:
+            query += " AND id=?"
+            args.append(int(param["id"]))
 
-        if author is not None:
-            if author is str and isinstance(db, DataBase):
-                author = fetch_author(db, {"name": author})
+        if param.get("name") is not None:
+            query += " AND name=?"
+            args.append(param["name"])
+
+        if param.get("release") is not None:
+            query += " AND release=?"
+            args.append(param["release"])
+
+        if param.get("birth") is not None:
+            query += " AND birth=?"
+            args.append(param["birth"])
+
+        if param.get("author") is not None:
+            if param["author"] is str and db is not None:
+                author = fetch_author(db, {"name": param["author"]})
 
                 if author is not None:
                     author = author.id
 
                     query += " AND author_id=?"
-                    args.append(param.get("author"))
+                    args.append(author)
 
-        if param.get("id") is not None:
-            query += " AND id=?"
-            args.append(param.get("id"))
-
-        if param.get("name") is not None:
-            query += " AND name=?"
-            args.append(param.get("name"))
-
-        if param.get("release") is not None:
-            query += " AND release=?"
-            args.append(param.get("release"))
-
-        if param.get("birth") is not None:
-            query += " AND birth=?"
-            args.append(param.get("birth"))
+        # TODO: Here we parse the ordernation method (By name, author and stuff).
+        # The idea is to add match cases, because someone may try to do stuff they're
+        # not supposed to and fuck the system. Prob it might not hurt, the system'll
+        # except and the function bellow's gonna catch it anyway. Still, i think it'd
+        # be better to make a move before anything breaks.
+        if param.get("order_by") is not None:
+            match(param["order_by"]):
+                case "name":
+                    ...
 
         return query, tuple(args)
 
 
 def get_books(db: DataBase, params: dict):
     with db as (_, cur):
+        # NOTE: Preserve the order: book.name, author.name, book.release, book.id
         query = """"
-                SELECT book.id, book.name, author.name, book.release
+                SELECT book.name, author.name, book.release, book.id
                 FROM books AS book INNER JOIN authors AS author
                 ON book.author_id = author.id
                 """
         try:
-            select_parameters(query, params, db)
+            query, args = select_parameters(query, params, db)
 
-            book_list = cur.execute(query).fetchall()
+            book_list = cur.execute(query, args).fetchall()
 
             if book_list is not None:
-                book_list = [Book(id=book[0],
-                                  name=book[1],
-                                  author=book[2],
-                                  release=book[3])
-                             for book in book_list]
+                book_list = [Book(*book) for book in book_list]
 
             return book_list
 
         except sqlite3.DatabaseError as exc:
             print(f"An Database exception has occurred: {exc}")
+        except Exception as e:
+            print(f"An error has occurred: {e}")
 
-def get_authors(db: DataBase):
+
+def get_authors(db: DataBase, params: dict):
     with db as (_, cur):
-        query = "SELECT id, name, birth FROM authors"
+        # NOTE: Preserve the order: name, birth, id
+        query = "SELECT name, birth, id FROM authors"
+        query, args = select_parameters(query, params)
 
         try:
-            author_list = cur.execute(query).fetchall()
+            author_list = cur.execute(query, args).fetchall()
 
             if author_list is not None:
-                author_list = [Author(id=author[0],
-                                      name=author[1],
-                                      birth=author[2])
-                               for author in author_list]
+                author_list = [Author(*author) for author in author_list]
 
             return author_list
 
         except sqlite3.DatabaseError as exc:
             print(f"An Database exception has occurred: {exc}")
-
+        except Exception as e:
+            print(f"An error has occurred: {e}")
 
 
 def fetch_author(db: DataBase, params: dict):
     with db as (_, cur):
-        query: str = "SELECT id, name, birth FROM authors WHERE 1=1"
+        # NOTE: Preserve the order: name, birth, id
+        query: str = "SELECT name, birth, id FROM authors WHERE 1=1"
 
         try:
             query, args = select_parameters(query, params)
-            author = cur.execute(query, tuple(args)).fetchone()
+            author = cur.execute(query, args).fetchone()
 
             if author is not None:
-                author = Author(id=author[0], name=author[1], birth=author[2])
+                author = Author(*author) 
 
             return author
 
         except sqlite3.DatabaseError as exc:
             print(f"An Database exception has occurred: {exc}")
+        except Exception as e:
+            print(f"An error has occurred: {e}")
+
 
 # TODO: Make the fetch_* functions receive a dict, so
 def fetch_book(db: DataBase, params: dict):
     with db as (_, cur):
+        # NOTE: Preserve the order: book.name, author.name, book.release, book.id
         query = """
-                SELECT bookid, book.name, book.release, author.name
+                SELECT book.name, author.name, book.release, book.id
                 FROM books as book INNER JOIN authors AS author
                 ON book.author_id = author.id
                 WHERE 1=1
@@ -190,9 +204,11 @@ def fetch_book(db: DataBase, params: dict):
 
         try:
 
-            book = cur.execute(query, tuple(args)).fetchone()
+            book = cur.execute(query, args).fetchone()
             if book is not None:
-                book = Book(id=book[0], name=book[1], release=book[2], author=book[3])
+                book = Book(*book)
 
         except sqlite3.DatabaseError as exc:
             print(f"An Database exception has occurred: {exc}")
+        except Exception as e:
+            print(f"An error has occurred: {e}")

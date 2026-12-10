@@ -25,13 +25,13 @@
 			<form action="{{ url_for('register_author') }}" method='POST'>
 				<p>
 					<label for="input_name">Author's name</label><br>
-					<input class="input_field" type="text" name="name" required="required"
-							placeholder="Type your name" id="input_name" >
+					<input name="name"  class="IF" required="required" id="ni"
+					placeholder="Type your name" type="text">
 					<br>
 
 					<label for="input_birth">Author's birth</label><br>
-					<input class="input_field" type="date" name="birth"
-							id="input_birth">
+					<input name="birth" class="IF" type="date" id="bi"
+					required="required">
 				</p>
 
 				<button type="submit">Submit</button>

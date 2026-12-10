@@ -42,40 +42,43 @@ def insert_book(db: DataBase, book: dict):
     with db as (con, cur):
         try:
             author = cur.execute(""" SELECT id FROM authors WHERE name=? """,
-                                 (book["author"],))
-
-            cur.execute(""" INSERT INTO books (author_id, release, name)
-                        VALUES (?, ?, ?) """, (author, book["release"], book["name"]))
+                                 (book.get("author"),))
+            cur.execute(""" 
+                        INSERT INTO books (author_id, release, name) VALUES (?, ?, ?)
+                        """, (author, book.get("release"), book.get("name")))
 
             con.commit()
 
         except sqlite3.DatabaseError as exc:
-            print(f"An Database exception has occurred: {exc}")
+            print(f"A Database exception has occurred: {exc}")
+
+            return 400
+
         except Exception as e:
             print(f"An error has occurred: {e}")
 
             con.rollback()
 
-            return 404
+            return 400
 
 
 def insert_author(db: DataBase, author: dict):
     with db as (con, cur):
         try:
-            cur.execute(""" INSERT INTO authors (birth, name)
-                        VALUES (?, ?) """, (author["birth"], author["name"]))
+            cur.execute(""" INSERT INTO authors (birth, name) VALUES (?, ?) """,
+                        (author["birth"], author["name"]))
 
             con.commit()
 
         except sqlite3.DatabaseError as exc:
-            print(f"An Database exception has occurred: {exc}")
+            print(f"A Database exception has occurred: {exc}")
+
         except Exception as e:
             print(f"An error has occurred: {e}")
 
             con.rollback()
 
-            return 404
-
+        return 404
 
 # TODO: Also make the ordenation function (It parses the required ordenation method
 # and adds it to the query string). This one is meant for the get_* functions, so
@@ -113,15 +116,23 @@ def select_parameters(query: str, param: dict, db: DataBase | None = None):
                     query += " AND author_id=?"
                     args.append(author)
 
-        # TODO: Here we parse the ordernation method (By name, author and stuff).
-        # The idea is to add match cases, because someone may try to do stuff they're
-        # not supposed to and fuck the system. Prob it might not hurt, the system'll
-        # except and the function bellow's gonna catch it anyway. Still, i think it'd
-        # be better to make a move before anything breaks.
         if param.get("order_by") is not None:
             match(param["order_by"]):
+                case "release":
+                    query += " ORDER BY release"
+                case "birth":
+                    query += " ORDER BY birth"
+                case "author":
+                    query += " ORDER BY author"
                 case "name":
-                    ...
+                    query += " ORDER BY name"
+
+            if param.get("order") is not None:
+                match(param["order"]):
+                    case "asc":
+                        query += " ASC"
+                    case "desc":
+                        query += " DESC"
 
         return query, tuple(args)
 
@@ -145,7 +156,7 @@ def get_books(db: DataBase, params: dict):
             return book_list
 
         except sqlite3.DatabaseError as exc:
-            print(f"An Database exception has occurred: {exc}")
+            print(f"A Database exception has occurred: {exc}")
         except Exception as e:
             print(f"An error has occurred: {e}")
 
@@ -165,7 +176,7 @@ def get_authors(db: DataBase, params: dict):
             return author_list
 
         except sqlite3.DatabaseError as exc:
-            print(f"An Database exception has occurred: {exc}")
+            print(f"A Database exception has occurred: {exc}")
         except Exception as e:
             print(f"An error has occurred: {e}")
 
@@ -185,7 +196,7 @@ def fetch_author(db: DataBase, params: dict):
             return author
 
         except sqlite3.DatabaseError as exc:
-            print(f"An Database exception has occurred: {exc}")
+            print(f"A Database exception has occurred: {exc}")
         except Exception as e:
             print(f"An error has occurred: {e}")
 
@@ -209,6 +220,6 @@ def fetch_book(db: DataBase, params: dict):
                 book = Book(*book)
 
         except sqlite3.DatabaseError as exc:
-            print(f"An Database exception has occurred: {exc}")
+            print(f"A Database exception has occurred: {exc}")
         except Exception as e:
             print(f"An error has occurred: {e}")

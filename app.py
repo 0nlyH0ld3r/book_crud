@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request
-from model import Book, DataBase, Author
+from model import DataBase
 import book as lib
 
 # TODO: Create a template for errors. It should not show much, and it must have a variable
@@ -24,10 +24,12 @@ def register_author():
     if request.method == 'POST':
         result = lib.insert_author(db, request.form)
 
-        if result == 400:
-            return "<h1>Não funcionou<h1>", 400
+        # FIXME: Por algum motivo não existe mensagem de erro.
+        if result == 404:
+            return "<h1>Não funcionou<h1>", 404
 
         return "<h1>Funcionou</h1>", 201
+
 
     return render_template("authors/register.html")
 
@@ -37,8 +39,8 @@ def register_book():
     if request.method == 'POST':
         result = lib.insert_book(db, request.form)
 
-        if result == 400:
-            return "<h1>Não funcionou<h1>", 400
+        if result == 404:
+            return "<h1>Não funcionou<h1>", 404
 
         return "<h1>Funcionou</h1>", 201
 
@@ -64,16 +66,10 @@ def individual_book(book_id):
 
     return render_template("books/book.html", book=book)
 
-# TODO: Make the listing routes able to work with the ordenation function. You must adjust
-# the HTML to make it works, so it may take a while. Still, when the get to work, it'll
-# be flawless (at least that's the expectation). Also, sorry FRONTEND. But the BACK one
-# is more fun and elegant.
 
 @app.route("/authors")
 def author_list():
     author_list = lib.get_authors(db, request.args)
-
-    #TODO: make it to the client can use ordenation filters
 
     if not author_list:
         return "<h1>Error</h1>", 404
@@ -84,8 +80,6 @@ def author_list():
 @app.route("/books")
 def book_list():
     book_list = lib.get_books(db, request.args)
-
-    #TODO: make it to the client can use ordenation filters
 
     if not book_list:
         return "<h1>Error</h1>", 404

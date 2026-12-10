@@ -5,7 +5,7 @@
 	padding: 8px
 }
 
-.input_field {
+.IF {
 	margin-left: auto;
 	margin-bottom: 3px;
 }
@@ -30,18 +30,19 @@
 			<form action="{{ url_for('register_book') }}" method='POST'>
 				<p>
 					<label for="input_name">Book's name</label><br>
-					<input class="input_field" type="text" name="name" required="required"
-							placeholder="Type your name" id="input_name" >
+
+					<input name="name" class="IF" type="text" required="required"
+					placeholder="Type your name" id="ni">
 					<br>
 
 					<label for="input_release">Books's release</label><br>
-					<input class="input_field" type="date" name="release" 
-							id="input_release">
+
+					<input name="release" class="IF" type="date" id="ri">
 					<br>
 
 					<label for="input_author">Book's author</label><br>
-					<select class="input_field" name="author" required="required"
-							id="input_author">
+
+					<select name="author" class="IF" required="required" id="ai">
 
 						{% if author_list %}
 						{% for author in author_list %}

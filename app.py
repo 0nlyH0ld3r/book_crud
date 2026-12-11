@@ -14,6 +14,8 @@ import book as lib
 app = Flask(__name__)
 db = DataBase("teste.db")
 
+lib.start_database(db)
+
 @app.route("/")
 def main_page():
     return render_template("index.html")
@@ -26,7 +28,7 @@ def register_author():
 
         # FIXME: Por algum motivo não existe mensagem de erro.
         if result == 404:
-            return "<h1>Não funcionou<h1>", 404
+            return render_template("error.html"), 404
 
         return "<h1>Funcionou</h1>", 201
 
@@ -40,11 +42,16 @@ def register_book():
         result = lib.insert_book(db, request.form)
 
         if result == 404:
-            return "<h1>Não funcionou<h1>", 404
+            return render_template("error.html"), 404
 
         return "<h1>Funcionou</h1>", 201
 
-    return render_template("books/register.html")
+    author_list = lib.get_authors(db, request.args)
+
+    if not author_list:
+        return render_template("error.html"), 404
+
+    return render_template("books/register.html", author_list=author_list)
 
 
 @app.route("/authors/<string:author_name>")
@@ -52,7 +59,7 @@ def individual_author(author_name):
     author = lib.fetch_author(db, {"name": author_name})
 
     if not author:
-        return "<h1>Error</h1>", 404
+        return render_template("error.html"), 404
 
     return render_template("authors/author.html", author=author)
 
@@ -62,7 +69,7 @@ def individual_book(book_id):
     book = lib.fetch_book(db, {"id": book_id})
 
     if not book:
-        return "<h1>Error</h1>", 404
+        return render_template("error.html"), 404
 
     return render_template("books/book.html", book=book)
 
@@ -72,7 +79,7 @@ def author_list():
     author_list = lib.get_authors(db, request.args)
 
     if not author_list:
-        return "<h1>Error</h1>", 404
+        return render_template("error.html"), 404
 
     return render_template("authors/index.html", author_list=author_list)
 
@@ -82,7 +89,7 @@ def book_list():
     book_list = lib.get_books(db, request.args)
 
     if not book_list:
-        return "<h1>Error</h1>", 404
+        return render_template("error.html"), 404
 
     return render_template("books/index.html", book_list=book_list)
 

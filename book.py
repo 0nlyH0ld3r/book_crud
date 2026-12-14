@@ -3,20 +3,26 @@ import sqlite3
 
 
 def start_database(db: DataBase):
+    """
+    Just some for test. In a real world situation (if somehow I ended up using SQLite),
+    this function'd have only some PRAGMA's and stuff, becaused it'd be a pain turning
+    every Database setting on if the server goes off anytime.
+    """
+
     with db as (con, cur):
         cur.execute("PRAGMA foreign_keys = ON")
 
         cur.execute(
                 """
                 CREATE TABLE IF NOT EXISTS books (
-                    id INTEGER NOT NULL UNIQUE,
+                    book_id INTEGER NOT NULL UNIQUE,
                     author_id INTEGER NOT NULL,
-                    release DATE NOT NULL,
-                    name TEXT NOT NULL,
+                    book_release DATE NOT NULL,
+                    book_name TEXT NOT NULL,
 
                     PRIMARY KEY(id),
 
-                    FOREIGN KEY (author_id) REFERENCES author(id)
+                    FOREIGN KEY (author_id) REFERENCES authors(author_id)
                     ON DELETE CASCADE
                )
                """)
@@ -24,12 +30,11 @@ def start_database(db: DataBase):
         cur.execute(
                 """
                 CREATE TABLE IF NOT EXISTS authors (
-                    birth DATE NOT NULL,
-                    name TEXT NOT NULL,
-                    id INTEGER UNIQUE,
+                    author_birth DATE NOT NULL,
+                    author_name TEXT NOT NULL,
+                    author_id INTEGER UNIQUE,
 
                     PRIMARY KEY(id)
-
                 )
                 """)
 
@@ -37,33 +42,56 @@ def start_database(db: DataBase):
 
 
 def insert_book(db: DataBase, book: dict):
+    """
+    This function inserts into the books' table from the given db (DataBase) the data
+    from the book dictionary (Data coming from the register page's HTML form).
+
+    This function catches thrown exceptions and prints them to the terminal.
+    """
+
     with db as (con, cur):
         try:
-            cur.execute(""" INSERT INTO books (author_id, release, name) VALUES (?, ?, ?)
-                        """, (book.get("author"), book.get("release"), book.get("name")))
+            cur.execute(""" INSERT INTO books (author_id, book_release, book_name)
+                        VALUES (?, ?, ?) """,
+                        (book.get("author_id"),
+                         book.get("book_release"),
+                         book.get("book_name")))
 
             con.commit()
 
         except sqlite3.DatabaseError as exc:
             print(f"A Database exception has occurred: {exc}")
+
             con.rollback()
 
             return 400
 
         except Exception as e:
             print(f"An error has occurred: {e}")
+
             con.rollback()
 
             return 400
 
 
 def insert_author(db: DataBase, author: dict):
+    """
+    This function inserts into the authors' table from the given db (DataBase) data
+    from the author dictionary (Data coming from the register page's HTML form).
+
+    This function catches thrown exceptions and prints them to the terminal.
+    """
+
     with db as (con, cur):
         try:
-            cur.execute(""" INSERT INTO authors (birth, name) VALUES (?, ?) """,
-                        (author["birth"], author["name"]))
+            cur.execute(""" INSERT INTO authors (author_birth, author_name)
+                        VALUES (?, ?) """,
+                        (author["author_birth"],
+                         author["author_name"]))
 
             con.commit()
+
+            return 201
 
         except sqlite3.DatabaseError as exc:
             print(f"A Database exception has occurred: {exc}")
@@ -76,95 +104,85 @@ def insert_author(db: DataBase, author: dict):
         return 404
 
 
-def author_query_parser(query: str, params: dict):
+def query_parser(query: str, params: dict):
+    """
+    This function parses the dictionary params (mostly a request form from client)
+    and appends to the query the desired parameters (such as ordenation and
+    statements for the WHERE clause)
+    """
+
     args = []
 
-    if params.get("id") is not None:
-        query += " AND id=?"
-        args.append(int(params["id"]))
+    if params.get("author_id") is not None:
+        query += " AND author_id=?"
+        args.append(int(params["author_id"]))
 
-    if params.get("name") is not None:
-        query += " AND name=?"
-        args.append(params["name"])
+    if params.get("author_name") is not None:
+        query += " AND author_name=?"
+        args.append( "%" + params["author_name"] + "%")
 
-    if params.get("birth") is not None:
-        query += " AND birth=?"
-        args.append(params["birth"])
+    if params.get("book_id") is not None:
+        query += " AND book_id=?"
+        args.append(int(params["book_id"]))
 
-    if params.get("sort_by") is not None:
-        match(params["order_by"]):
-            case "birth":
-                query += " ORDER BY birth"
+    if params.get("book_name") is not None:
+        query += " AND book_name=?"
+        args.append( "%" + params["book_name"] + "%")
 
-            case "name":
-                query += " ORDER BY name"
+    if params.get("book_release") is not None:
+        query += " AND book_release=?"
+        args.append(params["book_release"])
 
-        if params.get("order") is not None:
-            match(params["order"]):
-                case "asc":
-                    query += " ASC"
+    match(params.get("sort_by")):
+        case "author_birth":
+            query += " ORDER BY birth"
 
-                case "desc":
-                    query += " DESC"
+        case "author_name":
+            query += " ORDER BY name"
 
-    return query, tuple(args)
+        case "book_release":
+            query += " ORDER BY book_release"
 
+        case "author_id":
+            query += " ORDER BY author_name"
 
-def book_query_parser(query: str, params: dict):
-    args = []
+        case "book_name":
+            query += " ORDER BY book_name"
 
-    if params.get("id") is not None:
-        query += " AND book.id=?"
-        args.append(int(params["id"]))
+    match(params.get("order")):
+        case "asc":
+            query += " ASC"
 
-    if params.get("name") is not None:
-        query += " AND book.name=?"
-        args.append(params["name"])
-
-    if params.get("release") is not None:
-        query += " AND book.release=?"
-        args.append(params["release"])
-
-    if params.get("author") is not None:
-            query += " AND book.author_id=?"
-            args.append(params["author"])
-
-    if params.get("sort_by") is not None:
-        match(params["order_by"]):
-            case "release":
-                query += " ORDER BY book.release"
-
-            case "author":
-                query += " ORDER BY author.name"
-
-            case "name":
-                query += " ORDER BY book.name"
-
-        if params.get("order") is not None:
-            match(params["order"]):
-                case "asc":
-                    query += " ASC"
-
-                case "desc":
-                    query += " DESC"
+        case "desc":
+            query += " DESC"
 
 
     return query, tuple(args)
 
 
 def get_books(db: DataBase, params: dict):
-    with db as (_, cur):
-        # NOTE: Preserve the order: book.name, author.name, book.release, book.id
-        query = """
-                SELECT book.name, author.name, book.release, book.id
+    """
+    This function returns a list of books from the given db (DataBase), or None is nothing is found
+    (or something's gone wrong).
 
-                FROM books AS book INNER JOIN authors AS author
-                ON book.author_id = author.id
+    This function catches thrown exceptions and prints them to the terminal.
+    """
+
+    with db as (_, cur):
+
+        # NOTE: Preserve the query's itens order
+
+        query = """
+                SELECT book_name, author_name, book_release, book_id, author_id
+
+                FROM books INNER JOIN authors
+                ON books.author_id = authors.author_id
 
                 WHERE 1=1
                 """
+
         try:
-            query, args = book_query_parser(query, params)
+            query, args = query_parser(query, params)
             book_list = cur.execute(query, args).fetchall()
 
             if book_list is not None:
@@ -182,10 +200,10 @@ def get_books(db: DataBase, params: dict):
 def get_authors(db: DataBase, params: dict):
     with db as (_, cur):
         # NOTE: Preserve the order: name, birth, id
-        query = "SELECT name, birth, id FROM authors WHERE 1=1"
+        query = "SELECT author_name, author_birth, author_id FROM authors WHERE 1=1"
 
         try:
-            query, args = author_query_parser(query, params)
+            query, args = query_parser(query, params)
             author_list = cur.execute(query, args).fetchall()
 
             if author_list is not None:
@@ -203,14 +221,14 @@ def get_authors(db: DataBase, params: dict):
 def fetch_author(db: DataBase, params: dict):
     with db as (_, cur):
         # NOTE: Preserve the order: name, birth, id
-        query: str = "SELECT name, birth, id FROM authors WHERE 1=1"
+        query: str = "SELECT author_name, author_birth, author_id FROM authors WHERE 1=1"
 
         try:
-            query, args = author_query_parser(query, params)
+            query, args = query_parser(query, params)
             author = cur.execute(query, args).fetchone()
 
             if author is not None:
-                author = Author(*author) 
+                author = Author(*author)
 
             return author
 
@@ -225,14 +243,13 @@ def fetch_book(db: DataBase, params: dict):
     with db as (_, cur):
         # NOTE: Preserve the order: book.name, author.name, book.release, book.id
         query = """
-                SELECT book.name, author.name, book.release, book.id
-                FROM books AS book INNER JOIN authors AS author
-                ON book.author_id = author.id
+                SELECT book_name, author_name, book_release, book_id, author_id
+                FROM books INNER JOIN authors USING (author_id)
                 WHERE 1=1
                 """
-        try:
 
-            query, args = book_query_parser(query, params)
+        try:
+            query, args = query_parser(query, params)
             book = cur.execute(query, args).fetchone()
 
             if book is not None:

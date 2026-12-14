@@ -21,25 +21,29 @@ class Author:
 
 # Criar livro.
 class Book:
-    release: str
-    author: str
-    name: str
-    id: int
+    book_release: str
+    author_name: str
+    book_name: str
+    author_id: int
+    book_id: int
 
-    def __init__(self, name: str, author: str, release: str, id:int=0):
-        self.release = release
-        self.author = author
-        self.name = name
-        self.id = id
+    def __init__(self, book_name: str, author_name: str, book_release: str,
+                 book_id: int = 0, author_id: int = 0):
+
+        self.book_release = book_release
+        self.author_name = author_name
+        self.author_id = author_id
+        self.book_name = book_name
+        self.book_id = book_id
 
     def __repr__(self):
-        return f"name={self.name}, author={self.author}, release={self.release} id={self.id}"
+        return f"name={self.book_name}, author={self.author_name}, release={self.book_release} id={self.book_id}"
 
     def to_dict(self):
-        return { "release": self.release,
-                "author": self.author,
-                "name": self.name,
-                "id": self.id }
+        return { "release": self.book_release,
+                "author": self.author_name,
+                "name": self.book_name,
+                "id": self.book_id }
 
 # Criar acesso ao banco de dados.
 

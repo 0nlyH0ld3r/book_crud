@@ -7,21 +7,24 @@
 		<div class="header">
 			<h1 >The author list</h1>
 
-			<form action="{{ url_for('book_list') }}" method='GET'>
-				<input type="radio" id="in_name" name="sort_by" class="but" value="name">
-				<label for="in_name">Order by name</label>
-
-				<input type="radio" id="in_birth" name="sort_by" class="but" value="birth">
-				<label for="in_birth">Order by birth</label>
+			<form action="{{ url_for('author_list') }}" method='GET'>
+				<p> Select the sorting method
 				<br>
+
+				<select id="select_sort", name="sort_by">
+					<option value="author_name">Author name</option>
+					<option value="author_birth">Author birth</option>
+				</select>
 
 				<input type="radio" id="asc" name="order" class="but" value="desc">
 				<label for="in_author">Ascending order</label>
 
 				<input type="radio" id="desc" name="order" class="but" value="desc">
 				<label for="in_author">Descending order</label>
-				<br>
+
 				<button type="submit" class="but"> Filter </button>
+				</p>
+
 			</form>
 			<hr>
 		</div>

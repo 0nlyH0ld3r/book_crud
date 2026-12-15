@@ -1,23 +1,22 @@
-# book.py
+# Verify where the addition of author data to the books is implemented and fill were it
+# isn't. when I find where it's implemented, I must adjust the routes to optimize the use
+# of the author's data. also, some HTML templates may change a bit because most attribute
+# names changed.
+    - Verify again.
 
-- Ter certeza que nada tá quebrado
+# {DONE} Change attribute names for HTML templates (changed stuff from Author and Book, so I must now change there).
+    - Check the variables again just in case ;)
 
-- Fazer **select_parameters** lidar com ordenação de forma correta.
+- Add docstrings for every function inside book.py
 
-# app.py
+- Improve the error.html template.
 
-- Corrigir as rotas, organizar e tornar criar templates
+- Create a success template for registering.
 
-# model.py
+# Search for errors (Especially variable names. I tend to forget to change the variable 
+# names using the rename feature from my LSP and break some stuff that wouldn't break if
+# only I had used it, ESPECIALLY on the HTML part. Eyes open and use the damn LSP buf rename keybind).
+    - Checking my code at least once when I get to work there won't hurt ;b
 
-- Por agora acho que nada
-
-# templates
-
-- Criar template de erro
-
-- Criar template de sucesso no registro
-
-- Adicionar mais botões para a maioria das páginas.
-
-- Adicionar os botões de filtrar / ordenar nos templates de listagem.
+# {DONE} Make the individual_author's route send the author's book list.
+    - Make the HTML able to uge the book_list variable sent.

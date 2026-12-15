@@ -2,14 +2,15 @@ from flask import Flask, render_template, request
 from model import DataBase
 import book as lib
 
-# TODO: Create a template for errors. It should not show much, and it must have a variable
-# for the error message (The message should be given by the error_parser function).
-
-# TODO: Create a function that parses a status code and render the error template using
-# its respective output. Ex: 400 (Bad Request) should say something like:
-#
-# "Sorry buddy, but we couldn't fetch your request. Maybe you missed something? You
-# you try again later."
+# TODO
+# TODO
+# TODO Create a function that parses a status code and render the error template using
+# TODO its respective output. Ex: 400 (Bad Request) should say something like:
+# TODO
+# TODO "Sorry buddy, but we couldn't fetch your request. Maybe you missed something? You
+# TODO you try again later."
+# TODO
+# TODO Filling it with TODOs so I won't forget :b
 
 app = Flask(__name__)
 db = DataBase("teste.db")
@@ -54,19 +55,24 @@ def register_book():
     return render_template("books/register.html", author_list=author_list)
 
 
-@app.route("/authors/<string:author_name>")
-def individual_author(author_name):
-    author = lib.fetch_author(db, {"name": author_name})
+@app.route("/authors/<int:author_id>")
+def individual_author(author_id):
+    author = lib.fetch_author(db, {"author_id": author_id})
+
+    book_list = lib.get_books(db, {"author_id": author_id})
 
     if not author:
         return render_template("error.html"), 404
 
-    return render_template("authors/author.html", author=author)
+    # TODO: Make the HTML able to use the book_list variable.
+    # the idea is to only display the books' names as a link
+    # to their pages.
+    return render_template("authors/author.html", author=author, book_list=book_list)
 
 
 @app.route("/books/<int:book_id>")
 def individual_book(book_id):
-    book = lib.fetch_book(db, {"id": book_id})
+    book = lib.fetch_book(db, {"book_id": book_id})
 
     if not book:
         return render_template("error.html"), 404

@@ -7,43 +7,43 @@ class Author:
     id: int
 
     def __init__(self, name: str, birth: str, id: int=0):
-        self.birth = birth
-        self.name = name
-        self.id = id
+        self.author_birth = birth
+        self.author_name = name
+        self.author_id = id
 
     def __repr__(self):
-        return f"name={self.name}, birth={self.birth} id={self.id}"
+        return f"name={self.author_name}, birth={self.author_birth} id={self.author_id}"
 
     def to_dict(self):
-        return { "birth": self.birth,
-                "name": self.name,
-                id: self.id }
+        return { "birth": self.author_birth,
+                "name": self.author_name,
+                id: self.author_id }
 
 # Criar livro.
 class Book:
-    book_release: str
-    author_name: str
-    book_name: str
+    release: str
+    name: str
+    id: int
+    name: str
     author_id: int
-    book_id: int
 
     def __init__(self, book_name: str, author_name: str, book_release: str,
                  book_id: int = 0, author_id: int = 0):
 
-        self.book_release = book_release
-        self.author_name = author_name
+        self.release = book_release
+        self.name = author_name
         self.author_id = author_id
-        self.book_name = book_name
-        self.book_id = book_id
+        self.name = book_name
+        self.id = book_id
 
     def __repr__(self):
-        return f"name={self.book_name}, author={self.author_name}, release={self.book_release} id={self.book_id}"
+        return f"name={self.name}, author={self.name}, release={self.release} id={self.id}"
 
     def to_dict(self):
-        return { "release": self.book_release,
-                "author": self.author_name,
-                "name": self.book_name,
-                "id": self.book_id }
+        return { "release": self.release,
+                "author": self.name,
+                "name": self.name,
+                "id": self.id }
 
 # Criar acesso ao banco de dados.
 

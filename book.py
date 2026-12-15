@@ -1,6 +1,9 @@
 from model import Author, Book, DataBase
 import sqlite3
 
+# TODO: Verify where the addition of author data to the books is implemented and fill were it isn't.
+# when I find where it's implemented, I must adjust the routes to optimize the use of the author's data.
+# also, some HTML templates may change a bit because most attribute names changed.
 
 def start_database(db: DataBase):
     """
@@ -114,40 +117,37 @@ def query_parser(query: str, params: dict):
     args = []
 
     if params.get("author_id") is not None:
-        query += " AND author_id=?"
         args.append(int(params["author_id"]))
+        query += " AND author_id=?"
 
     if params.get("author_name") is not None:
-        query += " AND author_name=?"
         args.append( "%" + params["author_name"] + "%")
+        query += " AND author_name=?"
 
     if params.get("book_id") is not None:
-        query += " AND book_id=?"
         args.append(int(params["book_id"]))
+        query += " AND book_id=?"
 
     if params.get("book_name") is not None:
-        query += " AND book_name=?"
         args.append( "%" + params["book_name"] + "%")
+        query += " AND book_name=?"
 
     if params.get("book_release") is not None:
-        query += " AND book_release=?"
         args.append(params["book_release"])
+        query += " AND book_release=?"
 
     match(params.get("sort_by")):
-        case "author_birth":
-            query += " ORDER BY birth"
+        case "book_name":
+            query += " ORDER BY book_name"
 
         case "author_name":
-            query += " ORDER BY name"
+            query += " ORDER BY author_name"
+
+        case "author_birth":
+            query += " ORDER BY author_birth"
 
         case "book_release":
             query += " ORDER BY book_release"
-
-        case "author_id":
-            query += " ORDER BY author_name"
-
-        case "book_name":
-            query += " ORDER BY book_name"
 
     match(params.get("order")):
         case "asc":

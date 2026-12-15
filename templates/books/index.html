@@ -11,7 +11,7 @@
 				<br>
 				<select id="select_sort" name="sort_by">
 					<option value="book_name">Book name</option>
-					<option value="book_author">Book author</option>
+					<option value="author_name">Book author</option>
 					<option value="book_release">Book release</option>
 				</select>
 
@@ -26,6 +26,7 @@
 			</form>
 			<hr>
 		</div>
+
 		<p>Here you can see the book list!<br>
 		You may want to click on each book's name to see their individual pages, or even
 		click on their author's names to see the individual page for each author. </p>
@@ -44,7 +45,7 @@
 						<dt>Release date:</dt>
 						<dd>{{book.release}}</dd>
 						<dt>Book's author</dt>
-						<dd><a href=" {{ url_for('individual_author', author_name=book.author) }}">{{book.author}}</a></dd>
+						<dd><a href=" {{ url_for('individual_author', author_id=book.author_id) }}">{{book.author_name}}</a></dd>
 					</dl>
 				</div>
 				{% endfor %}

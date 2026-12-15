@@ -31,30 +31,32 @@
 				<p>
 					<label for="input_name">Book's name</label><br>
 
-					<input name="name" class="IF" type="text" required="required"
-					placeholder="Type your name" id="ni">
+					<input name="book_name" class="IF" type="text" required="required"
+					placeholder="Book name" id="ni">
 					<br>
 
-					<label for="input_release">Books's release</label><br>
+					<label for="input_release">Book's release</label><br>
 
-					<input name="release" class="IF" type="date" id="ri">
+					<input name="book_release" class="IF" type="date" id="ri">
 					<br>
 
 					<label for="input_author">Book's author</label><br>
 
-					<select name="author" class="IF" required="required" id="ai">
-
+					<select name="author_id" class="IF" required="required" id="ai">
 						{% if author_list %}
-						{% for author in author_list %}
+						{% for author in list %}
+
 						<option value="{{ author.id }}">
 						{{ author.name }}
 						</option>
-						{% endfor %}
 
+						{% endfor %}
 						{% else %}
+
 						<option value="unknow">
 						Unknow
 						</option>
+
 						{% endif %}
 					</select>
 					<br>

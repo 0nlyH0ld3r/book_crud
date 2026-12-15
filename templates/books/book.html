@@ -14,10 +14,17 @@
 		<h1>{{ book.name }}</h1>
 
 		<h2>Book release</h2>
+
 		<h3>{{ book.release }}</h3>
 
 		<h2>Book's author</h2>
-		<h2>{{ book.author }}</h2>
+
+		<h3>
+			<a href="{{ url_for('individual_author', author_id=book.author_id) }}">
+				{{book.author_name}}
+			</a>
+		</h3>
+
 		<hr><br>
 
 		<p>

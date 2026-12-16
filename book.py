@@ -1,10 +1,6 @@
 from model import Author, Book, DataBase
 import sqlite3
 
-# TODO: Verify where the addition of author data to the books is implemented and fill were it isn't.
-# when I find where it's implemented, I must adjust the routes to optimize the use of the author's data.
-# also, some HTML templates may change a bit because most attribute names changed.
-
 def start_database(db: DataBase):
     """
     Just some for test. In a real world situation (if somehow I ended up using SQLite),
@@ -63,14 +59,14 @@ def insert_book(db: DataBase, book: dict):
             con.commit()
 
         except sqlite3.DatabaseError as exc:
-            print(f"A Database exception has occurred: {exc}")
+            print(f"[LOG] || [A Database exception has occurred: {exc}]")
 
             con.rollback()
 
             return 400
 
         except Exception as e:
-            print(f"An error has occurred: {e}")
+            print(f"[LOG] || [An exception has occurred: {e}]")
 
             con.rollback()
 
@@ -97,11 +93,11 @@ def insert_author(db: DataBase, author: dict):
             return 201
 
         except sqlite3.DatabaseError as exc:
-            print(f"A Database exception has occurred: {exc}")
+            print(f"[LOG] || [A Database exception has occurred: {exc}]")
             con.rollback()
 
         except Exception as e:
-            print(f"An error has occurred: {e}")
+            print(f"[LOG] || [An exception has occurred: {e}]")
             con.rollback()
 
         return 404
@@ -162,23 +158,16 @@ def query_parser(query: str, params: dict):
 
 def get_books(db: DataBase, params: dict):
     """
-    This function returns a list of books from the given db (DataBase), or None is nothing is found
-    (or something's gone wrong).
+    This function returns a books list from the given db (DataBase), or None if
+    nothing was found (or something just gone wrong).
 
     This function catches thrown exceptions and prints them to the terminal.
     """
 
     with db as (_, cur):
-
-        # NOTE: Preserve the query's itens order
-
         query = """
                 SELECT book_name, author_name, book_release, book_id, author_id
-
-                FROM books INNER JOIN authors
-                ON books.author_id = authors.author_id
-
-                WHERE 1=1
+                FROM books INNER JOIN authors USING (author_id) WHERE 1=1
                 """
 
         try:
@@ -186,20 +175,32 @@ def get_books(db: DataBase, params: dict):
             book_list = cur.execute(query, args).fetchall()
 
             if book_list is not None:
-                book_list = [Book(*book) for book in book_list]
+                book_list = [Book(
+                        book_name = book[0],
+                        author_name = book[1],
+                        book_release = book[2],
+                        book_id = book[3],
+                        author_id = book[4]
+                    ) for book in book_list]
 
             return book_list
 
         except sqlite3.DatabaseError as exc:
-            print(f"A Database exception has occurred: {exc}")
+            print(f"[LOG] || [A Database exception has occurred: {exc}]")
 
         except Exception as e:
-            print(f"An error has occurred: {e}")
+            print(f"[LOG] || [An exception has occurred: {e}]")
 
 
 def get_authors(db: DataBase, params: dict):
+    """
+    This function returns an author list from the given db (DataBase), or None if
+    nothing was found (or something just gone wrong).
+
+    This function catches thrown exceptions and prints them to the terminal.
+    """
+
     with db as (_, cur):
-        # NOTE: Preserve the order: name, birth, id
         query = "SELECT author_name, author_birth, author_id FROM authors WHERE 1=1"
 
         try:
@@ -207,20 +208,23 @@ def get_authors(db: DataBase, params: dict):
             author_list = cur.execute(query, args).fetchall()
 
             if author_list is not None:
-                author_list = [Author(*author) for author in author_list]
+                author_list = [Author(
+                        name = author[0],
+                        birth = author[1],
+                        id = author[2]
+                    ) for author in author_list]
 
             return author_list
 
         except sqlite3.DatabaseError as exc:
-            print(f"A Database exception has occurred: {exc}")
+            print(f"[LOG] || [A Database exception has occurred: {exc}]")
 
         except Exception as e:
-            print(f"An error has occurred: {e}")
+            print(f"[LOG] || [An exception has occurred: {e}]")
 
 
 def fetch_author(db: DataBase, params: dict):
     with db as (_, cur):
-        # NOTE: Preserve the order: name, birth, id
         query: str = "SELECT author_name, author_birth, author_id FROM authors WHERE 1=1"
 
         try:
@@ -228,24 +232,23 @@ def fetch_author(db: DataBase, params: dict):
             author = cur.execute(query, args).fetchone()
 
             if author is not None:
-                author = Author(*author)
+
+                author = Author(name = author[0], birth = author[1], id = author[2])
 
             return author
 
         except sqlite3.DatabaseError as exc:
-            print(f"A Database exception has occurred: {exc}")
+            print(f"[LOG] || [A Database exception has occurred: {exc}]")
 
         except Exception as e:
-            print(f"An error has occurred: {e}")
+            print(f"[LOG] || [An exception has occurred: {e}]")
 
 
 def fetch_book(db: DataBase, params: dict):
     with db as (_, cur):
-        # NOTE: Preserve the order: book.name, author.name, book.release, book.id
         query = """
                 SELECT book_name, author_name, book_release, book_id, author_id
-                FROM books INNER JOIN authors USING (author_id)
-                WHERE 1=1
+                FROM books INNER JOIN authors USING (author_id) WHERE 1=1
                 """
 
         try:
@@ -253,12 +256,13 @@ def fetch_book(db: DataBase, params: dict):
             book = cur.execute(query, args).fetchone()
 
             if book is not None:
-                book = Book(*book)
+                book = Book(book_name = book[0], author_name = book[1],
+                        book_release = book[2], book_id = book[3], author_id = book[4])
 
             return book
 
         except sqlite3.DatabaseError as exc:
-            print(f"A Database exception has occurred: {exc}")
+            print(f"[LOG] || [A Database exception has occurred: {exc}]")
 
         except Exception as e:
-            print(f"An error has occurred: {e}")
+            print(f"[LOG] || [An exception has occurred: {e}]")

@@ -7,17 +7,17 @@ class Author:
     id: int
 
     def __init__(self, name: str, birth: str, id: int=0):
-        self.author_birth = birth
-        self.author_name = name
-        self.author_id = id
+        self.birth = birth
+        self.name = name
+        self.id = id
 
     def __repr__(self):
-        return f"name={self.author_name}, birth={self.author_birth} id={self.author_id}"
+        return f"name={self.name}, birth={self.birth} id={self.id}"
 
     def to_dict(self):
-        return { "birth": self.author_birth,
-                "name": self.author_name,
-                id: self.author_id }
+        return { "birth": self.birth,
+                "name": self.name,
+                id: self.id }
 
 # Criar livro.
 class Book:

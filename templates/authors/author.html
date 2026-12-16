@@ -11,10 +11,25 @@
 
 	<body>
 		<h1>{{ author.name }}</h1>
-		<h2>Author's birth date</h2>
 		<h3>{{ author.birth }}</h3>
 		<hr><br>
 
+		<h2>{{author.name}}'s books</h2>
+		<ol>
+			{% if book_list %}
+			{% for book in book_list %}
+
+			<li>
+				<a href="{{ url_for('individual_book', book_id=book.id) }}">
+					{{book.name}} | <i>{{book.release}}</i>
+				</a>
+			</li>
+
+			{% endfor %}
+			{% endif %}
+		</ol>
+
+		<hr><br>
 		<p>
 			<button type="button" class="but">
 				<a href="{{ url_for('main_page') }}">
@@ -23,12 +38,12 @@
 			</button>
 			<button type="button" class="but">
 				<a href="{{ url_for('book_list') }}">
-					Book's list
+					Book list
 				</a>
 			</button>
 			<button type="button" class="but">
 				<a href="{{ url_for('author_list') }}">
-					Author's list
+					Author list
 				</a>
 			</button>
 			
